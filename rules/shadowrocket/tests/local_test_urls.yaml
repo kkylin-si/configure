@@ -1,0 +1,27 @@
+# 本地示例转换配置（使用 fixtures/ 下的样本文件，配合 --allow-local 测试输出到 gitignored 的 rules/shadowrocket/output/ 目录）
+
+AI.list: |
+  fixtures/openai.list
+  fixtures/anthropic.list
+  fixtures/category-ai-!cn.list
+
+openai.list: |
+  fixtures/openai.list
+
+anthropic.list: |
+  fixtures/anthropic.list
+
+category-ai-!cn.list: |
+  fixtures/category-ai-!cn.list
+
+azure.list: |
+  fixtures/azure.list
+
+aws.list: |
+  fixtures/aws.list
+
+google.list: |
+  fixtures/google.list
+
+AI_shadowrocket_roundtrip.list: |
+  fixtures/AI.list

@@ -1,0 +1,17 @@
+# key 为输出到 list 分支的文件名（支持相对子目录，例如 rules/AI.list）
+# value 为对应的 Mihomo 规则列表 URL，每行一个（支持多行块标量 |、YAML 列表 - 等写法）
+# 支持合并多个 URL 到同一个输出文件，脚本会自动去重并排序
+
+AI.list: |
+  https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list
+  https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.list
+  https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.list
+
+azure.list: |
+  https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/azure.list
+
+aws.list: |
+  https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/aws.list
+
+google.list: |
+  https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/google.list

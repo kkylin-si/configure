@@ -1,0 +1,70 @@
+name: Convert Mihomo Lists to Shadowrocket
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "rules/shadowrocket/list_urls.yaml"
+      - "rules/shadowrocket/scripts/**"
+      - "rules/shadowrocket/requirements.txt"
+      - ".github/workflows/shadowrocket-lists.yml"
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-list-branch
+  cancel-in-progress: false
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && pip install -r rules/shadowrocket/requirements.txt
+
+      - name: Download and convert Mihomo lists
+        run: |
+          python3 rules/shadowrocket/scripts/convert.py \
+            --config rules/shadowrocket/list_urls.yaml \
+            --output "$RUNNER_TEMP/shadowrocket-lists" \
+            --summary-file "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish to list branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git ls-remote --exit-code --heads origin list >/dev/null 2>&1; then
+            git fetch --depth=1 origin list
+            git checkout -B list FETCH_HEAD
+            git rm -rf --ignore-unmatch .
+          else
+            git checkout --orphan list
+            git rm -rf --ignore-unmatch .
+          fi
+
+          git clean -fdx
+          cp -a "$RUNNER_TEMP/shadowrocket-lists/." .
+          git add -A
+
+          if git rev-parse --verify HEAD >/dev/null 2>&1 && git diff --cached --quiet; then
+            echo "No changes to Shadowrocket lists; skipping commit."
+          else
+            git commit -m "chore: update shadowrocket lists ($(date -u '+%Y-%m-%d %H:%M UTC'))"
+            git push origin list
+          fi
